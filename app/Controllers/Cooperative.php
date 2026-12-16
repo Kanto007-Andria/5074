@@ -68,5 +68,74 @@ public function salaires(): void
         header('Location: /salaires');
         exit;
     }
+
+
+
+    public function ajouter() {
+        $model = new CooperativeModel(Flight::db());
+
+        $tracteurs = $model->getTracteurs();
+        $chauffeurs = $model->getChauffeurs();
+        $parcelles = $model->getParcelles();
+
+        Flight::render('ajouter_intervention', [
+            'tracteurs' => $tracteurs,
+            'chauffeurs' => $chauffeurs,
+            'parcelles' => $parcelles
+        ]);
+    }
+
+    public function inserer_intervention() {
+        $id_tracteur = $_GET['id_tracteur'];
+        $id_chauffeur = $_GET['id_chauffeur'];
+        $id_parcelle = $_GET['id_parcelle'];
+        $debut = $_GET['debut'];
+        $fin = $_GET['fin'];
+        $recette = $_GET['recette'];
+        $gasoil = $_GET['gasoil'];
+
+        $model = new CooperativeModel(Flight::db());
+        $model->inserer($id_tracteur, $id_chauffeur, $id_parcelle, $debut, $fin, $recette, $gasoil);
+
+        Flight::redirect('/');
+    }
+    public function liste_jour() {
+        $model = new CooperativeModel(Flight::db());
+
+        $date = $_GET['date'] ?? '';
+        $liste = $model->getListeParDate($date);
+
+        Flight::render('liste_jour', [
+            'liste' => $liste,
+            'date'  => $date
+        ]);
+    }
+    public function salaire_chauffeur() {
+        $model = new CooperativeModel(Flight::db());
+
+        $salaires = $model->getSalaireJournalier();
+
+        Flight::render('salaire_chauffeur', [
+            'salaires' => $salaires
+        ]);
+    }
+
+
+        public function stats() {
+        $model = new CooperativeModel(Flight::db());
+
+        $rentables = $model->getInterventionsPlusRentables();
+        $pannes = $model->getTauxPannesParMois();
+
+        Flight::render('stats', [
+            'rentables' => $rentables,
+            'pannes'    => $pannes
+        ]);
+    }
+
+
+
+    
+
 }
 

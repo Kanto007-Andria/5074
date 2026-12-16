@@ -158,4 +158,96 @@ public function modifierRecetteMinimum($id, $montant): void
     $stmt->execute([$montant, $id]);
 }
 
+public function getChauffeurs() {
+    $stmt = $this->db->query("SELECT * FROM chauffeur");
+    return $stmt->fetchAll();
+}
+
+public function getParcelles() {
+    $stmt = $this->db->query("SELECT * FROM parcelle");
+    return $stmt->fetchAll();
+}
+
+public function inserer($id_tracteur, $id_chauffeur, $id_parcelle, $debut, $fin, $recette, $gasoil) {
+    $date_jour = date('Y-m-d', strtotime($debut));
+
+    // On regarde si une affectation existe déjà ce jour-là pour ce tracteur et ce chauffeur
+    $st = $this->db->query("SELECT * FROM affectation WHERE date_jour = '$date_jour' AND id_tracteur = $id_tracteur AND id_chauffeur = $id_chauffeur");
+    $aff = $st->fetch();
+
+    if ($aff) {
+        $id_affectation = $aff['id'];
+    } else {
+        $this->db->exec("INSERT INTO affectation (date_jour, id_tracteur, id_chauffeur) VALUES ('$date_jour', $id_tracteur, $id_chauffeur)");
+        $id_affectation = $this->db->lastInsertId();
+    }
+
+    // Insertion de l'intervention
+    $sql = "INSERT INTO intervention (id_affectation, id_parcelle, date_heure_debut, date_heure_fin, montant_recette, montant_gasoil) 
+            VALUES ($id_affectation, $id_parcelle, '$debut', '$fin', $recette, $gasoil)";
+    $this->db->exec($sql);
+}
+
+public function getListeParDate($date) {
+    $sql = "SELECT 
+                a.date_jour,
+                t.immatriculation,
+                t.modele,
+                c.nom AS chauffeur,
+                SUM(p.surface_ha) AS hectares_travailles,
+                SUM(i.montant_recette) AS montant_recette,
+                SUM(i.montant_gasoil) AS montant_gasoil
+            FROM affectation a
+            JOIN tracteur t ON a.id_tracteur = t.id
+            JOIN chauffeur c ON a.id_chauffeur = c.id
+            LEFT JOIN intervention i ON i.id_affectation = a.id
+            LEFT JOIN parcelle p ON i.id_parcelle = p.id";
+
+    if ($date != '') {
+        $sql .= " WHERE a.date_jour = '$date'";
+    }
+
+    $sql .= " GROUP BY a.id ORDER BY a.date_jour DESC";
+
+    $za = $this->db->query($sql);
+    return $za->fetchAll();
+}
+
+public function getInterventionsPlusRentables() {
+    $sql = "SELECT 
+                a.date_jour,
+                p.nom AS parcelle,
+                t.immatriculation,
+                c.nom AS chauffeur,
+                MAX(i.montant_recette - i.montant_gasoil) AS benefice
+            FROM intervention i
+            JOIN affectation a ON i.id_affectation = a.id
+            JOIN parcelle p ON i.id_parcelle = p.id
+            JOIN tracteur t ON a.id_tracteur = t.id
+            JOIN chauffeur c ON a.id_chauffeur = c.id
+            GROUP BY a.date_jour
+            ORDER BY a.date_jour DESC";
+
+    $za = $this->db->query($sql);
+    return $za->fetchAll();
+}
+
+public function getTauxPannesParMois() {
+    $sql = "SELECT 
+                t.immatriculation,
+                t.modele,
+                strftime('%Y-%m', p.date_debut) AS mois,
+                SUM(julianday(DATE(p.date_fin)) - julianday(DATE(p.date_debut)) + 1) AS jours_panne,
+                ROUND((SUM(julianday(DATE(p.date_fin)) - julianday(DATE(p.date_debut)) + 1) * 100.0) / 22, 2) AS taux_panne
+            FROM tracteur t
+            LEFT JOIN panne p ON t.id = p.id_tracteur
+            GROUP BY t.id, mois
+            ORDER BY mois DESC";
+
+    $za = $this->db->query($sql);
+    return $za->fetchAll();
+}
+
+
+
 }

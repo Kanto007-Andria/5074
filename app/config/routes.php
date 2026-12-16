@@ -27,3 +27,14 @@ Flight::route('POST /modifier-recette-minimum', [
     Cooperative::class,
     'modifierRecetteMinimum'
 ]);
+
+Flight::route('GET /ajouter', [Cooperative::class, 'ajouter']);
+Flight::route('GET /inserer_intervention', [Cooperative::class, 'inserer_intervention']);
+
+
+Flight::route('GET /liste_jour', [Cooperative::class, 'liste_jour']);
+
+
+Flight::route('GET /salaire_chauffeur', [Cooperative::class, 'salaire_chauffeur']);
+
+Flight::route('GET /stats', [Cooperative::class, 'stats']);
