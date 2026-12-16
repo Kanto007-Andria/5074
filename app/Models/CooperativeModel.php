@@ -28,4 +28,33 @@ class CooperativeModel
 
         return $this->db->query($sql)->fetchAll();
     }
+
+
+
+    public function getBeneficeParTracteur(): array
+    {
+        $sql = 'SELECT 
+                    t.immatriculation,
+                    t.modele,
+                    COALESCE(SUM(i.montant_recette - i.montant_gasoil), 0) AS benefice
+                FROM tracteur t
+                LEFT JOIN affectation a ON t.id = a.id_tracteur
+                LEFT JOIN intervention i ON a.id = i.id_affectation
+                GROUP BY t.id
+                ORDER BY benefice DESC';
+        return $this->db->query($sql)->fetchAll();
+    }
+
+    public function getBeneficeParJour(): array
+    {
+        $sql = 'SELECT 
+                    a.date_jour,
+                    COALESCE(SUM(i.montant_recette - i.montant_gasoil), 0) AS benefice
+                FROM affectation a
+                LEFT JOIN intervention i ON a.id = i.id_affectation
+                GROUP BY a.date_jour
+                ORDER BY a.date_jour DESC';
+        return $this->db->query($sql)->fetchAll();
+    }
+
 }

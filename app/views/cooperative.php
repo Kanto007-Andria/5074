@@ -31,6 +31,39 @@
             </tr>
             <?php endforeach; ?>
         </tbody>
+
+
+
+    </table>
+
+
+
+    <h2>2. Total du montant bénéfice par tracteur</h2>
+    <table border="1" cellpadding="8" cellspacing="0">
+        <tr>
+            <th>Tracteur</th>
+            <th>Bénéfice</th>
+        </tr>
+        <?php foreach ($beneficeParTracteur as $tr): ?>
+        <tr>
+            <td><?php echo htmlspecialchars($tr['immatriculation'] . ' - ' . $tr['modele']); ?></td>
+            <td><?php echo $tr['benefice']; ?> Ar</td>
+        </tr>
+        <?php endforeach; ?>
+    </table>
+
+    <h2>3. Total du montant bénéfice par jour</h2>
+    <table border="1" cellpadding="8" cellspacing="0">
+        <tr>
+            <th>Date</th>
+            <th>Bénéfice</th>
+        </tr>
+        <?php foreach ($beneficeParJour as $jr): ?>
+        <tr>
+            <td><?php echo htmlspecialchars($jr['date_jour']); ?></td>
+            <td><?php echo $jr['benefice']; ?> Ar</td>
+        </tr>
+        <?php endforeach; ?>
     </table>
 </body>
 </html>
