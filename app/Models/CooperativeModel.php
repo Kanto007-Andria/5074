@@ -136,7 +136,7 @@ public function getSalaireJournalier(): array
 
     return $this->db->query($sql)->fetchAll();
 }
-// Modifier les pourcentages pour une nouvelle date d'application
+// Modifier les pourcentages pour une nouvelle date d'app
 public function modifierPourcentages($date, $bas, $haut): void
 {
     $sql = 'INSERT INTO parametre_salaire
